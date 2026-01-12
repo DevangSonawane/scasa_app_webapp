@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/constants/animation_constants.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/utils/responsive.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/animations/fade_slide_widget.dart';
@@ -255,51 +256,87 @@ class DashboardScreen extends ConsumerWidget {
     final features = [
       {
         'icon': Icons.people,
-        'title': 'Resident Management',
-        'description': 'Manage residents, families, and vehicles',
+        'title': 'Residents',
+        'description': 'Manage residents & families',
         'color': AppColors.primaryPurple,
+        'route': AppConstants.residentsRoute,
+      },
+      {
+        'icon': Icons.group_add,
+        'title': 'Visitors',
+        'description': 'Track visitor entries',
+        'color': AppColors.infoBlue,
+        'route': AppConstants.visitorsRoute,
+      },
+      {
+        'icon': Icons.local_parking,
+        'title': 'Parking',
+        'description': 'Manage parking slots',
+        'color': AppColors.warningYellow,
+        'route': AppConstants.parkingRoute,
+      },
+      {
+        'icon': Icons.pool,
+        'title': 'Amenities',
+        'description': 'Bookings & management',
+        'color': AppColors.successGreen,
+        'route': AppConstants.amenitiesRoute,
+      },
+      {
+        'icon': Icons.security,
+        'title': 'Security',
+        'description': 'Guards & alerts',
+        'color': AppColors.errorRed,
+        'route': AppConstants.securityRoute,
       },
       {
         'icon': Icons.attach_money,
-        'title': 'Financial Tracking',
-        'description': 'Track payments, transactions, and finances',
+        'title': 'Finance',
+        'description': 'Payments & tracking',
         'color': AppColors.successGreen,
+        'route': AppConstants.financeRoute,
       },
       {
         'icon': Icons.report_problem,
-        'title': 'Complaint System',
-        'description': 'Handle and resolve resident complaints',
+        'title': 'Complaints',
+        'description': 'Resolve issues',
         'color': AppColors.warningYellow,
+        'route': AppConstants.complaintsRoute,
       },
       {
         'icon': Icons.description,
-        'title': 'Permission Management',
-        'description': 'Manage renovation and permission requests',
+        'title': 'Permissions',
+        'description': 'Renovations & moves',
         'color': AppColors.infoBlue,
+        'route': AppConstants.permissionsRoute,
       },
       {
         'icon': Icons.business,
-        'title': 'Vendor Management',
-        'description': 'Track vendors, invoices, and payments',
+        'title': 'Vendors',
+        'description': 'Manage service providers',
         'color': AppColors.primaryPurple,
+        'route': AppConstants.vendorsRoute,
       },
       {
         'icon': Icons.build,
-        'title': 'Helper Assignment',
-        'description': 'Manage helpers and their assignments',
+        'title': 'Helpers',
+        'description': 'Daily help staff',
         'color': AppColors.successGreen,
+        'route': AppConstants.helpersRoute,
       },
       {
         'icon': Icons.campaign,
-        'title': 'Notice Board',
-        'description': 'Share announcements and notices',
+        'title': 'Notices',
+        'description': 'Announcements',
         'color': AppColors.infoBlue,
+        'route': AppConstants.noticeBoardRoute,
       },
       {
         'icon': Icons.person,
-        'title': 'User Management',
-        'description': 'Manage users, roles, and permissions',
+        'title': 'Users',
+        'description': 'System users',
         'color': AppColors.primaryPurple,
+        'route': AppConstants.usersRoute,
       },
     ];
 
@@ -358,6 +395,7 @@ class DashboardScreen extends ConsumerWidget {
                   title: feature['title'] as String,
                   description: feature['description'] as String,
                   color: feature['color'] as Color,
+                  onTap: () => Navigator.of(context).pushNamed(feature['route'] as String),
                 ),
               );
             },
@@ -373,6 +411,7 @@ class DashboardScreen extends ConsumerWidget {
     required String title,
     required String description,
     required Color color,
+    required VoidCallback onTap,
   }) {
     final isMobile = Responsive.isMobile(context);
     final screenWidth = MediaQuery.of(context).size.width;
@@ -385,6 +424,7 @@ class DashboardScreen extends ConsumerWidget {
       color: color,
       isMobile: isMobile,
       isSmallScreen: isSmallScreen,
+      onTap: onTap,
     );
   }
 }
@@ -396,6 +436,7 @@ class _FeatureCard extends StatefulWidget {
   final Color color;
   final bool isMobile;
   final bool isSmallScreen;
+  final VoidCallback onTap;
 
   const _FeatureCard({
     required this.icon,
@@ -404,6 +445,7 @@ class _FeatureCard extends StatefulWidget {
     required this.color,
     required this.isMobile,
     required this.isSmallScreen,
+    required this.onTap,
   });
 
   @override
@@ -429,10 +471,7 @@ class _FeatureCardState extends State<_FeatureCard> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () {
-            // Add haptic feedback
-            // HapticHelper.light();
-          },
+          onTap: widget.onTap,
           borderRadius: BorderRadius.circular(12),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200), // Match web app transition
@@ -501,17 +540,5 @@ class _FeatureCardState extends State<_FeatureCard> {
         ),
       ),
     );
-  }
-  
-  String _getErrorMessage(Object error) {
-    final errorStr = error.toString().toLowerCase();
-    if (errorStr.contains('authentication') || errorStr.contains('login')) {
-      return 'Authentication error. Please check your login status.';
-    } else if (errorStr.contains('network') || errorStr.contains('connection')) {
-      return 'Network error. Please check your internet connection.';
-    } else if (errorStr.length > 100) {
-      return '${errorStr.substring(0, 100)}...';
-    }
-    return error.toString();
   }
 }

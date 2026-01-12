@@ -15,6 +15,7 @@ import '../../../../core/services/pdf_service.dart';
 import '../../../../core/services/csv_service.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../providers/maintenance_payments_provider.dart';
+import '../../data/models/maintenance_payment_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class MaintenancePaymentsScreen extends ConsumerStatefulWidget {
@@ -190,6 +191,77 @@ class _MaintenancePaymentsScreenState extends ConsumerState<MaintenancePaymentsS
     return months[month - 1];
   }
 
+  Future<void> _togglePaymentStatus(BuildContext context, Map<String, dynamic> payment) async {
+    final currentStatus = payment['status'] as String;
+    final newStatus = currentStatus == 'paid' ? 'unpaid' : 'paid';
+    
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Change Payment Status'),
+        content: Text('Change status from ${currentStatus.toUpperCase()} to ${newStatus.toUpperCase()}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Confirm'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      try {
+        // Find the payment model and update it
+        final paymentsAsync = ref.read(maintenancePaymentsProvider);
+        final payments = paymentsAsync.value ?? [];
+        final paymentModel = payments.firstWhere((p) => p.id == payment['id']);
+        
+        final updatedPayment = MaintenancePaymentModel(
+          id: paymentModel.id,
+          flatNumber: paymentModel.flatNumber,
+          residentName: paymentModel.residentName,
+          month: paymentModel.month,
+          year: paymentModel.year,
+          amount: paymentModel.amount,
+          status: newStatus == 'paid' ? PaymentStatus.paid : PaymentStatus.unpaid,
+          dueDate: paymentModel.dueDate,
+          paidDate: newStatus == 'paid' ? DateTime.now() : null,
+          paymentMethod: paymentModel.paymentMethod,
+          receiptNumber: paymentModel.receiptNumber,
+          lateFee: paymentModel.lateFee,
+          notes: paymentModel.notes,
+          createdAt: paymentModel.createdAt,
+          updatedAt: DateTime.now(),
+          residentId: paymentModel.residentId,
+        );
+
+        await ref.read(maintenancePaymentsNotifierProvider.notifier).updatePayment(updatedPayment);
+        
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Payment status updated to ${newStatus.toUpperCase()}'),
+              backgroundColor: AppColors.successGreen,
+            ),
+          );
+        }
+      } catch (e) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Error updating payment: ${e.toString()}'),
+              backgroundColor: AppColors.errorRed,
+            ),
+          );
+        }
+      }
+    }
+  }
+
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'paid':
@@ -306,14 +378,12 @@ class _MaintenancePaymentsScreenState extends ConsumerState<MaintenancePaymentsS
                       SizedBox(
                         width: double.infinity,
                         child: CustomButton(
-                          text: 'Generate',
+                          text: 'Generate Payment',
                           icon: Icons.add,
                           onPressed: () {
                             Navigator.push(
                               context,
-                              MaterialPageRoute(
-                                builder: (context) => const GeneratePaymentScreen(),
-                              ),
+                              MaterialPageRoute(builder: (context) => const GeneratePaymentScreen()),
                             );
                           },
                         ),
@@ -339,14 +409,12 @@ class _MaintenancePaymentsScreenState extends ConsumerState<MaintenancePaymentsS
                       ResponsiveActionBar(
                         children: [
                           CustomButton(
-                            text: 'Generate',
+                            text: 'Generate Payment',
                             icon: Icons.add,
                             onPressed: () {
                               Navigator.push(
                                 context,
-                                MaterialPageRoute(
-                                  builder: (context) => const GeneratePaymentScreen(),
-                                ),
+                                MaterialPageRoute(builder: (context) => const GeneratePaymentScreen()),
                               );
                             },
                           ),
@@ -472,33 +540,36 @@ class _MaintenancePaymentsScreenState extends ConsumerState<MaintenancePaymentsS
                     ),
                   ),
                   DataCell(
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: _getStatusBackgroundColor(status),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: _getStatusBorderColor(status),
+                    GestureDetector(
+                      onTap: () => _togglePaymentStatus(context, payment),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: _getStatusBackgroundColor(status),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: _getStatusBorderColor(status),
+                          ),
                         ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            _getStatusIcon(status),
-                            size: 12,
-                            color: _getStatusColor(status),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            status.toUpperCase(),
-                            style: TextStyle(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              _getStatusIcon(status),
+                              size: 12,
                               color: _getStatusColor(status),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 4),
+                            Text(
+                              status.toUpperCase(),
+                              style: TextStyle(
+                                color: _getStatusColor(status),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -524,8 +595,6 @@ class _MaintenancePaymentsScreenState extends ConsumerState<MaintenancePaymentsS
                 final monthName = _getMonthName(payment['month'] ?? 1);
                 final year = payment['year'] ?? DateTime.now().year;
                 final status = payment['status'] ?? 'unpaid';
-                final isMobile = Responsive.isMobile(context);
-                
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -551,33 +620,36 @@ class _MaintenancePaymentsScreenState extends ConsumerState<MaintenancePaymentsS
                             ],
                           ),
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: _getStatusBackgroundColor(status),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: _getStatusBorderColor(status),
+                        GestureDetector(
+                          onTap: () => _togglePaymentStatus(context, payment),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: _getStatusBackgroundColor(status),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: _getStatusBorderColor(status),
+                              ),
                             ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                _getStatusIcon(status),
-                                size: 12,
-                                color: _getStatusColor(status),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                status.toUpperCase(),
-                                style: TextStyle(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _getStatusIcon(status),
+                                  size: 12,
                                   color: _getStatusColor(status),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 4),
+                                Text(
+                                  status.toUpperCase(),
+                                  style: TextStyle(
+                                    color: _getStatusColor(status),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -603,11 +675,13 @@ class _MaintenancePaymentsScreenState extends ConsumerState<MaintenancePaymentsS
                 );
               },
               onItemTap: (payment, index) {
-                Navigator.pushNamed(
-                  context,
-                  '${AppConstants.paymentDetailRoute.replaceAll(':id', payment['id'] ?? '')}',
-                  arguments: payment['id'],
-                );
+                if (payment['id'] != null) {
+                  Navigator.pushNamed(
+                    context,
+                    AppConstants.transactionDetailRoute.replaceAll(':id', payment['id']),
+                    arguments: payment['id'],
+                  );
+                }
               },
               emptyMessage: 'No payments found. Generate payments to get started.',
             ),

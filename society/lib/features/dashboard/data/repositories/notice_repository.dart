@@ -70,7 +70,8 @@ class NoticeRepository {
       query: () async {
         final data = notice.toJson();
         data.remove('created_at');
-        data['updated_at'] = DateTime.now().toIso8601String();
+        // Match Web App: Let DB handle updated_at trigger
+        data.remove('updated_at');
         
         final response = await SupabaseService.client
             .from(_table)
@@ -91,6 +92,18 @@ class NoticeRepository {
         await SupabaseService.client
             .from(_table)
             .delete()
+            .eq('id', id);
+      },
+    );
+  }
+
+  Future<void> archiveNotice(String id) async {
+    await SupabaseService.executeQuery<void>(
+      context: 'archiveNotice',
+      query: () async {
+        await SupabaseService.client
+            .from(_table)
+            .update({'is_archived': true})
             .eq('id', id);
       },
     );

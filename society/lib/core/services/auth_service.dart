@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
 import '../../features/auth/data/models/user_model.dart';
 import 'supabase_service.dart';
 import 'logger_service.dart';
@@ -174,6 +175,89 @@ class AuthService {
     } catch (e) {
       LoggerService.warning('Error checking user existence', e);
       return false;
+    }
+  }
+
+  /// Signup with user data
+  /// Returns UserModel if successful, null otherwise
+  static Future<UserModel?> signup({
+    required String name,
+    required String email,
+    required String password,
+    required String role,
+    String? mobileNumber,
+    String? flatNumber,
+  }) async {
+    try {
+      // Check if user already exists
+      final exists = await userExists(email);
+      if (exists) {
+        LoggerService.warning('User already exists: $email');
+        return null;
+      }
+
+      // Check mobile number if provided
+      if (mobileNumber != null && mobileNumber.isNotEmpty) {
+        final mobileExists = await userExists(mobileNumber);
+        if (mobileExists) {
+          LoggerService.warning('Mobile number already exists: $mobileNumber');
+          return null;
+        }
+      }
+
+      // Validate required fields based on role
+      if (role == 'resident' && (flatNumber == null || flatNumber.isEmpty)) {
+        LoggerService.warning('Flat number is required for residents');
+        return null;
+      }
+
+      // Hash password
+      final passwordHash = hashPassword(password);
+
+      // Generate user_id (UUID format)
+      const uuid = Uuid();
+      final userId = uuid.v4();
+
+      // Insert new user
+      final response = await SupabaseService.executeQuery<Map<String, dynamic>?>(
+        context: 'signup',
+        requireAuth: false,
+        query: () async {
+          return await SupabaseService.client
+              .from('users')
+              .insert({
+                'user_id': userId,
+                'user_name': name,
+                'email': email,
+                'mobile_number': mobileNumber,
+                'password_hash': passwordHash,
+                'role': role,
+                'flat_no': flatNumber,
+              })
+              .select()
+              .single();
+        },
+      );
+
+      if (response == null) {
+        LoggerService.warning('Failed to create user');
+        return null;
+      }
+
+      // Map to UserModel
+      final user = UserModel.fromJson(response);
+      
+      // Save session (auto-login after signup)
+      await saveSession(user);
+      
+      // Update cache in SupabaseService
+      SupabaseService.updateCachedUser(user);
+      
+      LoggerService.info('Signup successful for user: ${user.email}');
+      return user;
+    } catch (e, stackTrace) {
+      LoggerService.error('Error during signup', e, stackTrace);
+      return null;
     }
   }
 }

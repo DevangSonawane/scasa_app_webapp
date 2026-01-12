@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/constants/app_constants.dart';
@@ -7,8 +8,13 @@ import '../../../../shared/widgets/animations/fade_slide_widget.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/notice_model.dart';
 import 'edit_notice_screen.dart';
+import '../../../../shared/widgets/custom_snackbar.dart';
+import '../../../../shared/widgets/animated_dialog.dart';
+import '../../../../core/utils/permissions.dart';
+import '../../../../features/auth/providers/auth_provider.dart';
+import '../../providers/notices_provider.dart';
 
-class ViewNoticeScreen extends StatelessWidget {
+class ViewNoticeScreen extends ConsumerWidget {
   final NoticeModel notice;
 
   const ViewNoticeScreen({
@@ -64,8 +70,58 @@ class ViewNoticeScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _deleteNotice(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AnimatedAlertDialog(
+        title: 'Delete Notice',
+        content: Text('Are you sure you want to delete "${notice.title}"? This action cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.errorRed,
+            ),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      try {
+        await ref.read(noticesNotifierProvider.notifier).deleteNotice(notice.id);
+        if (context.mounted) {
+          CustomSnackbar.show(
+            context,
+            message: 'Notice deleted successfully',
+            type: SnackbarType.success,
+          );
+          Navigator.pop(context);
+        }
+      } catch (e) {
+        if (context.mounted) {
+          CustomSnackbar.show(
+            context,
+            message: 'Error deleting notice: ${e.toString()}',
+            type: SnackbarType.error,
+          );
+        }
+      }
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authProvider);
+    final userRole = Permissions.getUserRole(user);
+    final canDelete = Permissions.canDelete(userRole, 'notices');
+    final canUpdate = Permissions.canUpdate(userRole, 'notices');
+
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
       appBar: AppBar(
@@ -80,18 +136,25 @@ class ViewNoticeScreen extends StatelessWidget {
           style: AppTextStyles.h2.copyWith(color: AppColors.textPrimary),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.edit, color: AppColors.primaryPurple),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => EditNoticeScreen(notice: notice),
-                ),
-              );
-            },
-            tooltip: 'Edit',
-          ),
+          if (canUpdate)
+            IconButton(
+              icon: const Icon(Icons.edit, color: AppColors.primaryPurple),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => EditNoticeScreen(notice: notice),
+                  ),
+                );
+              },
+              tooltip: 'Edit',
+            ),
+          if (canDelete)
+            IconButton(
+              icon: const Icon(Icons.delete, color: AppColors.errorRed),
+              onPressed: () => _deleteNotice(context, ref),
+              tooltip: 'Delete',
+            ),
         ],
       ),
       body: SingleChildScrollView(
@@ -259,4 +322,3 @@ class ViewNoticeScreen extends StatelessWidget {
     );
   }
 }
-

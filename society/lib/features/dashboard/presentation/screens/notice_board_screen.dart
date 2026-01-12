@@ -9,8 +9,6 @@ import '../../../../shared/widgets/responsive_statistics_grid.dart';
 import '../../../../shared/widgets/animations/shimmer_loading.dart';
 import '../../../../shared/widgets/animated_dialog.dart';
 import '../../../../shared/widgets/custom_snackbar.dart';
-import '../../../../shared/widgets/data_table_widget.dart';
-import '../../../../shared/widgets/table_action_buttons.dart';
 import '../../../../shared/widgets/error_state_widget.dart';
 import '../../../../shared/widgets/empty_state_widget.dart';
 import '../../../../core/utils/formatters.dart';
@@ -124,12 +122,70 @@ class _NoticeBoardScreenState extends ConsumerState<NoticeBoardScreen> {
     }
   }
 
+  Future<void> _archiveNotice(String id, String title) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AnimatedAlertDialog(
+        title: 'Archive Notice',
+        content: Text('Are you sure you want to archive "$title"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.primaryPurple,
+            ),
+            child: const Text('Archive'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      try {
+        await ref.read(noticesNotifierProvider.notifier).archiveNotice(id);
+        if (mounted) {
+          CustomSnackbar.show(
+            context,
+            message: 'Notice archived successfully',
+            type: SnackbarType.success,
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          CustomSnackbar.show(
+            context,
+            message: 'Error archiving notice: ${e.toString()}',
+            type: SnackbarType.error,
+          );
+        }
+      }
+    }
+  }
+
+  IconData _getCategoryIcon(NoticeCategory category) {
+    switch (category) {
+      case NoticeCategory.maintenance:
+        return Icons.build;
+      case NoticeCategory.event:
+        return Icons.calendar_today;
+      case NoticeCategory.emergency:
+        return Icons.warning;
+      case NoticeCategory.general:
+        return Icons.info;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final noticesAsync = ref.watch(noticesNotifierProvider);
     final user = ref.watch(authProvider);
     final userRole = Permissions.getUserRole(user);
     final canAddNotice = Permissions.canAddNotice(userRole);
+    final canDeleteNotice = Permissions.canDelete(userRole, 'notices');
     final isMobile = Responsive.isMobile(context);
     final padding = Responsive.getScreenPadding(context);
 
@@ -278,7 +334,7 @@ class _NoticeBoardScreenState extends ConsumerState<NoticeBoardScreen> {
                 ),
                 const SizedBox(height: 24),
                 
-                // Notices Table/Cards
+                // Notices Cards (matching web app layout)
                 filteredNotices.isEmpty
                     ? EmptyStateWidget(
                         icon: Icons.campaign,
@@ -287,85 +343,139 @@ class _NoticeBoardScreenState extends ConsumerState<NoticeBoardScreen> {
                             ? 'Create your first notice to get started'
                             : 'Try adjusting your search query',
                       )
-                    : isMobile
-                        ? Column(
-                            children: filteredNotices.map((notice) {
-                              return Card(
-                                margin: const EdgeInsets.only(bottom: 12),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(16),
-                                  child: Column(
+                    : Column(
+                        children: filteredNotices.map((notice) {
+                          final categoryIcon = _getCategoryIcon(notice.category);
+                          return Card(
+                            margin: const EdgeInsets.only(bottom: 16),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              side: BorderSide(color: AppColors.borderLight),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // Header with icon, title, and badges
+                                  Row(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Expanded(
-                                            child: Text(
+                                      Container(
+                                        padding: const EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.primaryPurple.withOpacity(0.1),
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: Icon(
+                                          categoryIcon,
+                                          size: 20,
+                                          color: AppColors.primaryPurple,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
                                               notice.title,
                                               style: AppTextStyles.h4,
                                             ),
-                                          ),
-                                          Row(
-                                            children: [
-                                              Container(
-                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                decoration: BoxDecoration(
-                                                  color: _getPriorityColor(notice.priority).withValues(alpha: 0.1),
-                                                  borderRadius: BorderRadius.circular(4),
-                                                ),
-                                                child: Text(
-                                                  _getPriorityLabel(notice.priority),
-                                                  style: TextStyle(
-                                                    color: _getPriorityColor(notice.priority),
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w600,
+                                            const SizedBox(height: 8),
+                                            Row(
+                                              children: [
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                  decoration: BoxDecoration(
+                                                    color: _getPriorityColor(notice.priority).withOpacity(0.1),
+                                                    borderRadius: BorderRadius.circular(4),
                                                   ),
+                                                  child: Text(
+                                                    '${_getPriorityLabel(notice.priority)} priority',
+                                                    style: TextStyle(
+                                                      color: _getPriorityColor(notice.priority),
+                                                      fontSize: 12,
+                                                      fontWeight: FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                  decoration: BoxDecoration(
+                                                    color: _getCategoryColor(notice.category).withOpacity(0.1),
+                                                    borderRadius: BorderRadius.circular(4),
+                                                    border: Border.all(
+                                                      color: _getCategoryColor(notice.category).withOpacity(0.3),
+                                                    ),
+                                                  ),
+                                                  child: Text(
+                                                    _getCategoryLabel(notice.category),
+                                                    style: TextStyle(
+                                                      color: _getCategoryColor(notice.category),
+                                                      fontSize: 12,
+                                                      fontWeight: FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      // Date and author info
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                        children: [
+                                          Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(Icons.calendar_today, size: 14, color: AppColors.textSecondary),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                AppFormatters.date(notice.date),
+                                                style: AppTextStyles.bodySmall.copyWith(
+                                                  color: AppColors.textSecondary,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(Icons.person, size: 14, color: AppColors.textSecondary),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                notice.author,
+                                                style: AppTextStyles.bodySmall.copyWith(
+                                                  color: AppColors.textSecondary,
                                                 ),
                                               ),
                                             ],
                                           ),
                                         ],
                                       ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        notice.content,
-                                        style: AppTextStyles.bodyMedium,
-                                        maxLines: 3,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      const SizedBox(height: 12),
-                                      Row(
-                                        children: [
-                                          Icon(Icons.person, size: 16, color: AppColors.textSecondary),
-                                          const SizedBox(width: 8),
-                                          Text(notice.author, style: AppTextStyles.bodySmall),
-                                          const SizedBox(width: 16),
-                                          Icon(Icons.calendar_today, size: 16, color: AppColors.textSecondary),
-                                          const SizedBox(width: 8),
-                                          Text(
-                                            AppFormatters.date(notice.date),
-                                            style: AppTextStyles.bodySmall,
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 12),
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.end,
-                                        children: [
-                                          IconButton(
-                                            icon: const Icon(Icons.visibility, size: 20),
-                                            onPressed: () {
-                                              Navigator.push(
-                                                context,
-                                                MaterialPageRoute(
-                                                  builder: (context) => ViewNoticeScreen(notice: notice),
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                          IconButton(
-                                            icon: const Icon(Icons.edit, size: 20),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 16),
+                                  // Content
+                                  Text(
+                                    notice.content,
+                                    style: AppTextStyles.bodyMedium.copyWith(
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  // Action buttons
+                                  if (canAddNotice || canDeleteNotice)
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        if (canAddNotice)
+                                          TextButton.icon(
                                             onPressed: () {
                                               Navigator.push(
                                                 context,
@@ -374,95 +484,41 @@ class _NoticeBoardScreenState extends ConsumerState<NoticeBoardScreen> {
                                                 ),
                                               );
                                             },
+                                            icon: const Icon(Icons.edit, size: 16),
+                                            label: const Text('Edit'),
+                                            style: TextButton.styleFrom(
+                                              foregroundColor: AppColors.primaryPurple,
+                                            ),
                                           ),
-                                          IconButton(
-                                            icon: const Icon(Icons.delete, size: 20, color: AppColors.errorRed),
+                                        if (canAddNotice && canDeleteNotice)
+                                          const SizedBox(width: 8),
+                                        if (canDeleteNotice) ...[
+                                          TextButton.icon(
+                                            onPressed: () => _archiveNotice(notice.id, notice.title),
+                                            icon: const Icon(Icons.archive, size: 16),
+                                            label: const Text('Archive'),
+                                            style: TextButton.styleFrom(
+                                              foregroundColor: AppColors.textSecondary,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          TextButton.icon(
                                             onPressed: () => _deleteNotice(notice.id, notice.title),
+                                            icon: const Icon(Icons.delete, size: 16),
+                                            label: const Text('Delete'),
+                                            style: TextButton.styleFrom(
+                                              foregroundColor: AppColors.errorRed,
+                                            ),
                                           ),
                                         ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          )
-                        : DataTableWidget(
-                            columns: const [
-                              'Title',
-                              'Category',
-                              'Priority',
-                              'Author',
-                              'Date',
-                              'Created',
-                              'Actions',
-                            ],
-                            rows: filteredNotices.map((notice) {
-                              return [
-                                SizedBox(
-                                  width: 200,
-                                  child: Text(
-                                    notice.title,
-                                    style: AppTextStyles.bodyMedium.copyWith(
-                                      fontWeight: FontWeight.w600,
+                                      ],
                                     ),
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: _getCategoryColor(notice.category).withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Text(
-                                    _getCategoryLabel(notice.category),
-                                    style: TextStyle(
-                                      color: _getCategoryColor(notice.category),
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: _getPriorityColor(notice.priority).withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Text(
-                                    _getPriorityLabel(notice.priority),
-                                    style: TextStyle(
-                                      color: _getPriorityColor(notice.priority),
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                                Text(notice.author),
-                                Text(AppFormatters.date(notice.date)),
-                                Text(AppFormatters.dateTime(notice.createdAt)),
-                                TableActionButtons(
-                                  onView: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => ViewNoticeScreen(notice: notice),
-                                      ),
-                                    );
-                                  },
-                                  onEdit: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => EditNoticeScreen(notice: notice),
-                                      ),
-                                    );
-                                  },
-                                  onDelete: () => _deleteNotice(notice.id, notice.title),
-                                ),
-                              ];
-                            }).toList(),
-                          ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
               ],
             ),
           ),

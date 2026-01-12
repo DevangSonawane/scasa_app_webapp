@@ -6,6 +6,7 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/app_colors.dart';
 import 'core/constants/app_constants.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
+import 'features/auth/presentation/screens/signup_screen.dart';
 import 'features/auth/providers/auth_provider.dart';
 import 'shared/widgets/app_drawer.dart';
 import 'shared/widgets/app_header.dart';
@@ -13,10 +14,7 @@ import 'features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'features/residents/presentation/screens/residents_list_screen.dart';
 import 'features/residents/presentation/screens/create_resident_screen.dart';
 import 'features/residents/presentation/screens/resident_profile_screen.dart';
-import 'features/maintenance_payments/presentation/screens/resident_maintenance_screen.dart';
 import 'core/utils/permissions.dart';
-import 'features/maintenance_payments/presentation/screens/maintenance_payments_screen.dart';
-import 'features/maintenance_payments/presentation/screens/payment_detail_screen.dart';
 import 'features/finance/presentation/screens/transaction_detail_screen.dart';
 import 'features/maintenance_requests/presentation/screens/maintenance_requests_screen.dart';
 import 'features/finance/presentation/screens/finance_screen.dart';
@@ -53,6 +51,12 @@ import 'features/users/presentation/screens/view_user_screen.dart';
 import 'features/users/presentation/screens/edit_user_screen.dart';
 import 'features/users/data/repositories/user_repository.dart';
 import 'features/auth/data/models/user_model.dart';
+import 'features/amenities/presentation/screens/amenities_list_screen.dart';
+import 'features/security/presentation/screens/security_dashboard_screen.dart';
+import 'features/visitors/presentation/screens/visitors_list_screen.dart';
+import 'features/visitors/presentation/screens/visitor_form_screen.dart';
+import 'features/visitors/data/models/visitor_model.dart';
+import 'features/parking/presentation/screens/parking_screen.dart';
 import 'core/utils/route_utils.dart';
 
 Future<void> main() async {
@@ -180,10 +184,15 @@ class SCASAApp extends StatelessWidget {
       home: const AuthGate(),
       routes: {
         AppConstants.loginRoute: (context) => const LoginScreen(),
+        AppConstants.signupRoute: (context) => const SignupScreen(),
         AppConstants.dashboardRoute: (context) => const MainScaffold(initialRoute: AppConstants.dashboardRoute),
         AppConstants.residentsRoute: (context) => const MainScaffold(initialRoute: AppConstants.residentsRoute),
         AppConstants.createResidentRoute: (context) => const CreateResidentScreen(),
-        AppConstants.maintenancePaymentsRoute: (context) => const MainScaffold(initialRoute: AppConstants.maintenancePaymentsRoute),
+        AppConstants.createVisitorRoute: (context) => const VisitorFormScreen(),
+        AppConstants.visitorsRoute: (context) => const MainScaffold(initialRoute: AppConstants.visitorsRoute),
+        AppConstants.parkingRoute: (context) => const MainScaffold(initialRoute: AppConstants.parkingRoute),
+        AppConstants.amenitiesRoute: (context) => const MainScaffold(initialRoute: AppConstants.amenitiesRoute),
+        AppConstants.securityRoute: (context) => const MainScaffold(initialRoute: AppConstants.securityRoute),
         AppConstants.maintenanceRequestsRoute: (context) => const MainScaffold(initialRoute: AppConstants.maintenanceRequestsRoute),
         AppConstants.financeRoute: (context) => const MainScaffold(initialRoute: AppConstants.financeRoute),
         AppConstants.complaintsRoute: (context) => const MainScaffold(initialRoute: AppConstants.complaintsRoute),
@@ -218,6 +227,18 @@ class SCASAApp extends StatelessWidget {
           if (residentId != null) {
             return MaterialPageRoute(
               builder: (context) => _EditResidentRouteBuilder(residentId: residentId),
+              settings: settings,
+            );
+          }
+        }
+
+        // Handle /visitors/:id/edit
+        if (RouteUtils.matchesPattern(routeName, '/visitors/:id/edit')) {
+          final visitor = arguments as VisitorModel?;
+          
+          if (visitor != null) {
+            return MaterialPageRoute(
+              builder: (context) => VisitorFormScreen(visitor: visitor),
               settings: settings,
             );
           }
@@ -306,20 +327,6 @@ class SCASAApp extends StatelessWidget {
           if (userId != null) {
             return MaterialPageRoute(
               builder: (context) => _EditUserRouteBuilder(userId: userId),
-              settings: settings,
-            );
-          }
-        }
-
-        // Handle /maintenance-payments/:id (payment detail)
-        if (RouteUtils.matchesPattern(routeName, '/maintenance-payments/:id')) {
-          final paymentId = RouteUtils.extractIdFromPath(routeName, '/maintenance-payments/:id') ??
-                           (arguments is String ? arguments : null) ??
-                           (arguments is Map ? arguments['id'] as String? : null);
-          
-          if (paymentId != null) {
-            return MaterialPageRoute(
-              builder: (context) => PaymentDetailScreen(paymentId: paymentId),
               settings: settings,
             );
           }
@@ -608,7 +615,10 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
   bool _isMainScaffoldRoute(String route) {
     return route == AppConstants.dashboardRoute ||
         route == AppConstants.residentsRoute ||
-        route == AppConstants.maintenancePaymentsRoute ||
+        route == AppConstants.visitorsRoute ||
+        route == AppConstants.parkingRoute ||
+        route == AppConstants.amenitiesRoute ||
+        route == AppConstants.securityRoute ||
         route == AppConstants.maintenanceRequestsRoute ||
         route == AppConstants.financeRoute ||
         route == AppConstants.complaintsRoute ||
@@ -634,8 +644,6 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
           return const DashboardScreen();
         case AppConstants.residentsRoute:
           return const ResidentProfileScreen(); // Show their profile instead of list
-        case AppConstants.maintenancePaymentsRoute:
-          return const ResidentMaintenanceScreen(); // Resident-specific screen
         case AppConstants.maintenanceRequestsRoute:
           return const MaintenanceRequestsScreen(); // Can view and create requests
         case AppConstants.noticeBoardRoute:
@@ -657,8 +665,6 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
         return const DashboardScreen();
       case AppConstants.residentsRoute:
         return const ResidentsListScreen();
-      case AppConstants.maintenancePaymentsRoute:
-        return const MaintenancePaymentsScreen();
       case AppConstants.maintenanceRequestsRoute:
         return const MaintenanceRequestsScreen();
       case AppConstants.financeRoute:
@@ -683,6 +689,14 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
         return const DepositRenovationScreen();
       case AppConstants.societyOwnedRoomRoute:
         return const SocietyOwnedRoomScreen();
+      case AppConstants.visitorsRoute:
+        return const VisitorsListScreen();
+      case AppConstants.parkingRoute:
+        return const ParkingScreen();
+      case AppConstants.amenitiesRoute:
+        return const AmenitiesListScreen();
+      case AppConstants.securityRoute:
+        return const SecurityDashboardScreen();
       default:
         return const DashboardScreen();
     }

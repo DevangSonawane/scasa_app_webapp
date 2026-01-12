@@ -87,7 +87,7 @@ class ViewHelperScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 24),
-                      _buildInfoRow('Name', helper.name),
+                      _buildInfoRow('Name', AppFormatters.name(helper.name)),
                       if (helper.phone != null) ...[
                         const SizedBox(height: 16),
                         _buildInfoRow('Phone Number', helper.phone!),

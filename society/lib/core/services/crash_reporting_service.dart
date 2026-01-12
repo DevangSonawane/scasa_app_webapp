@@ -29,17 +29,18 @@ class CrashReportingService {
                 return event;
               };
             },
-            appRunner: () {
-              // App initialization continues after Sentry setup
-            },
           );
           _initialized = true;
           LoggerService.info('Crash reporting initialized');
         } else {
           LoggerService.warning('Sentry DSN not configured, crash reporting disabled');
+          // Mark as initialized even without DSN to prevent errors
+          _initialized = true;
         }
       } else {
         LoggerService.debug('Crash reporting disabled in development mode');
+        // Mark as initialized even in dev mode to prevent errors
+        _initialized = true;
       }
     } catch (e, stackTrace) {
       LoggerService.error('Failed to initialize crash reporting', e, stackTrace);
@@ -60,12 +61,15 @@ class CrashReportingService {
     String? hint,
     Map<String, dynamic>? extra,
   }) async {
+    // Always log errors even if Sentry is not initialized
     if (!_initialized) {
       LoggerService.error('Crash reporting not initialized', exception, stackTrace);
       return;
     }
 
     try {
+      // Only capture to Sentry if it's actually initialized (DSN was provided)
+      // Check if Sentry is available by trying to access it
       await Sentry.captureException(
         exception,
         stackTrace: stackTrace,
@@ -77,7 +81,10 @@ class CrashReportingService {
         },
       );
     } catch (e) {
-      LoggerService.error('Failed to capture exception', e);
+      // If Sentry is not available, just log the error
+      LoggerService.error('Failed to capture exception to Sentry', e);
+      // Still log the original exception
+      LoggerService.error('Original exception', exception, stackTrace);
     }
   }
 

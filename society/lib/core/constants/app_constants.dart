@@ -5,13 +5,20 @@ class AppConstants {
   
   // Navigation Routes
   static const String loginRoute = '/login';
+  static const String signupRoute = '/signup';
   static const String dashboardRoute = '/dashboard';
   static const String residentsRoute = '/residents';
   static const String createResidentRoute = '/residents/create';
   static const String viewResidentRoute = '/residents/:id';
   static const String editResidentRoute = '/residents/:id/edit';
-  static const String maintenancePaymentsRoute = '/maintenance-payments';
-  static const String paymentDetailRoute = '/maintenance-payments/:id';
+  static const String visitorsRoute = '/visitors';
+  static const String createVisitorRoute = '/visitors/create';
+  static const String editVisitorRoute = '/visitors/:id/edit';
+  static const String parkingRoute = '/parking';
+  static const String amenitiesRoute = '/amenities';
+  static const String amenityDetailRoute = '/amenities/:id';
+  static const String bookAmenityRoute = '/amenities/:id/book';
+  static const String securityRoute = '/security';
   static const String maintenanceRequestsRoute = '/maintenance';
   static const String financeRoute = '/finance';
   static const String transactionDetailRoute = '/finance/transaction/:id';

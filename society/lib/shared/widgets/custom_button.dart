@@ -14,6 +14,7 @@ class CustomButton extends StatefulWidget {
   final ButtonType type;
   final bool isLoading;
   final bool fullWidth;
+  final Color? backgroundColor;
 
   const CustomButton({
     super.key,
@@ -23,6 +24,7 @@ class CustomButton extends StatefulWidget {
     this.type = ButtonType.primary,
     this.isLoading = false,
     this.fullWidth = true,
+    this.backgroundColor,
   });
 
   @override
@@ -106,6 +108,27 @@ class _CustomButtonState extends State<CustomButton>
   }
 
   BoxDecoration _getDecoration() {
+    if (widget.onPressed == null) {
+      return BoxDecoration(
+        color: AppColors.gray300,
+        borderRadius: BorderRadius.circular(8),
+      );
+    }
+
+    if (widget.backgroundColor != null) {
+      return BoxDecoration(
+        color: widget.backgroundColor,
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(
+            color: widget.backgroundColor!.withOpacity(0.2),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      );
+    }
+
     switch (widget.type) {
       case ButtonType.primary:
         return BoxDecoration(

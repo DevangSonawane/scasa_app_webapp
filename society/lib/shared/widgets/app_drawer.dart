@@ -41,12 +41,17 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
       route: AppConstants.residentsRoute,
     ),
     NavigationItem(
-      title: 'Maintenance Payment',
-      icon: Icons.credit_card,
-      route: AppConstants.maintenancePaymentsRoute,
+      title: 'Visitors',
+      icon: Icons.people_outline,
+      route: AppConstants.visitorsRoute,
     ),
     NavigationItem(
-      title: 'Maintenance Requests',
+      title: 'Parking',
+      icon: Icons.local_parking,
+      route: AppConstants.parkingRoute,
+    ),
+    NavigationItem(
+      title: 'Maintenance',
       icon: Icons.build,
       route: AppConstants.maintenanceRequestsRoute,
     ),
@@ -433,7 +438,6 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
   String? _getModuleFromRoute(String route) {
     if (route == AppConstants.dashboardRoute) return 'dashboard';
     if (route == AppConstants.residentsRoute) return 'residents';
-    if (route == AppConstants.maintenancePaymentsRoute) return 'maintenance_payments';
     if (route == AppConstants.maintenanceRequestsRoute) return 'maintenance';
     if (route == AppConstants.financeRoute) return 'finance';
     if (route == AppConstants.complaintsRoute) return 'complaints';
@@ -442,7 +446,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
     if (route == AppConstants.helpersRoute) return 'helpers';
     if (route == AppConstants.usersRoute) return 'users';
     if (route == AppConstants.settingsRoute) return 'settings';
-    if (route == AppConstants.noticeBoardRoute) return 'notice_board';
+    if (route == AppConstants.noticeBoardRoute) return 'notices';
     return null;
   }
 }

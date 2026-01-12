@@ -7,7 +7,6 @@ import '../../../../shared/widgets/statistics_card.dart';
 import '../../../../shared/widgets/custom_button.dart';
 import '../../../../shared/widgets/responsive_statistics_grid.dart';
 import '../../../../shared/widgets/data_table_widget.dart';
-import '../../../../shared/widgets/table_action_buttons.dart';
 import '../../../../shared/widgets/empty_state_widget.dart';
 import '../../../../shared/widgets/error_state_widget.dart';
 import '../../../../shared/widgets/animations/shimmer_loading.dart';
@@ -347,8 +346,10 @@ class _SocietyOwnedRoomScreenState extends ConsumerState<SocietyOwnedRoomScreen>
                                   ),
                                 ),
                                 Text(room.shopOfficeName ?? room.shopOwnerName ?? 'N/A'),
-                                TableActionButtons(
-                                  onDelete: () => _deleteRoom(room.id, room.roomNumber),
+                                IconButton(
+                                  icon: const Icon(Icons.delete, size: 20, color: AppColors.errorRed),
+                                  onPressed: () => _deleteRoom(room.id, room.roomNumber),
+                                  tooltip: 'Delete',
                                 ),
                               ];
                             }).toList(),

@@ -11,6 +11,7 @@ import '../../../../shared/widgets/animations/shimmer_loading.dart';
 import '../../../../shared/widgets/animations/fade_in_widget.dart';
 import '../../../../shared/widgets/error_state_widget.dart';
 import '../../../../core/utils/permissions.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../features/auth/providers/auth_provider.dart';
 import '../../providers/helpers_provider.dart';
 import '../../data/models/helper_model.dart';
@@ -210,7 +211,7 @@ class _HelpersScreenState extends ConsumerState<HelpersScreen> {
                           return [
                             DataCell(
                               Text(
-                                helper.name,
+                                AppFormatters.name(helper.name),
                                 style: AppTextStyles.bodyMedium,
                               ),
                             ),
@@ -251,7 +252,7 @@ class _HelpersScreenState extends ConsumerState<HelpersScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                helper.name,
+                                AppFormatters.name(helper.name),
                                 style: AppTextStyles.h4,
                               ),
                               const SizedBox(height: 16),

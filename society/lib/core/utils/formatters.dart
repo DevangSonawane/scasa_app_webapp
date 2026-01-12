@@ -57,5 +57,20 @@ class AppFormatters {
       return 'Just now';
     }
   }
+
+  // Name Formatter (Title Case)
+  static String name(String name) {
+    if (name.isEmpty) return name;
+    
+    // Split by spaces and format each word
+    final words = name.trim().split(RegExp(r'\s+'));
+    final formattedWords = words.map((word) {
+      if (word.isEmpty) return word;
+      // Capitalize first letter, lowercase the rest
+      return word[0].toUpperCase() + word.substring(1).toLowerCase();
+    }).toList();
+    
+    return formattedWords.join(' ');
+  }
 }
 

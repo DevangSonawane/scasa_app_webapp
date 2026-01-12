@@ -59,6 +59,15 @@ class NoticesNotifier extends StateNotifier<AsyncValue<List<NoticeModel>>> {
       state = AsyncValue.error(e, stack);
     }
   }
+
+  Future<void> archiveNotice(String id) async {
+    try {
+      await repository.archiveNotice(id);
+      await loadNotices();
+    } catch (e, stack) {
+      state = AsyncValue.error(e, stack);
+    }
+  }
 }
 
 final noticesNotifierProvider = StateNotifierProvider<NoticesNotifier, AsyncValue<List<NoticeModel>>>((ref) {

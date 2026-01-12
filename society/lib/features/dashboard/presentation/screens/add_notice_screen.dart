@@ -64,7 +64,7 @@ class _AddNoticeScreenState extends ConsumerState<AddNoticeScreen> {
     });
 
     final user = ref.read(authProvider);
-    final author = user?.email ?? 'Admin';
+    final author = user?.name ?? user?.email ?? 'Admin';
 
     final notice = NoticeModel(
       id: _uuid.v4(),

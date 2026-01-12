@@ -9,10 +9,10 @@ import '../../vendors/data/repositories/vendor_repository.dart';
 import '../../vendors/data/models/vendor_model.dart';
 import '../../helpers/data/repositories/helper_repository.dart';
 import '../../helpers/data/models/helper_model.dart';
-import '../../maintenance_payments/data/repositories/maintenance_payment_repository.dart';
-import '../../maintenance_payments/data/models/maintenance_payment_model.dart';
 import '../../maintenance_requests/providers/maintenance_requests_provider.dart';
 import '../../maintenance_requests/data/models/maintenance_request_model.dart';
+import '../../maintenance_payments/data/repositories/maintenance_payment_repository.dart';
+import '../../maintenance_payments/data/models/maintenance_payment_model.dart';
 
 class DashboardStats {
   final int totalResidents;
@@ -22,7 +22,6 @@ class DashboardStats {
   final int totalVendors;
   final int totalHelpers;
   final double totalMaintenanceCollection;
-  final double pendingMaintenance;
 
   DashboardStats({
     required this.totalResidents,
@@ -32,7 +31,6 @@ class DashboardStats {
     required this.totalVendors,
     required this.totalHelpers,
     required this.totalMaintenanceCollection,
-    required this.pendingMaintenance,
   });
 }
 
@@ -42,7 +40,7 @@ final dashboardStatsProvider = FutureProvider<DashboardStats>((ref) async {
   final permissionRepo = PermissionRepository();
   final vendorRepo = VendorRepository();
   final helperRepo = HelperRepository();
-  final maintenanceRepo = MaintenancePaymentRepository();
+  final maintenancePaymentRepo = MaintenancePaymentRepository();
 
   // Fetch all data in parallel with error handling for each
   final results = await Future.wait([
@@ -51,7 +49,7 @@ final dashboardStatsProvider = FutureProvider<DashboardStats>((ref) async {
     permissionRepo.getPermissions().catchError((e) => <PermissionModel>[]),
     vendorRepo.getVendors().catchError((e) => <VendorModel>[]),
     helperRepo.getHelpers().catchError((e) => <HelperModel>[]),
-    maintenanceRepo.getPayments().catchError((e) => <MaintenancePaymentModel>[]),
+    maintenancePaymentRepo.getMaintenancePayments().catchError((e) => <MaintenancePaymentModel>[]),
   ]);
 
   final residents = results[0] as List<ResidentModel>;
@@ -72,21 +70,10 @@ final dashboardStatsProvider = FutureProvider<DashboardStats>((ref) async {
     return status.contains('approved') || status.contains('pending');
   }).length;
 
-  // Calculate maintenance collection
-  double totalCollection = 0.0;
-  int pendingBillsCount = 0; // Match web app: count, not amount
-  
-  for (var payment in maintenancePayments) {
-    totalCollection += payment.amount;
-    // Match web app: pending bills = unpaid or partial (not overdue) - count only
-    if (payment.status.name == 'unpaid' || payment.status.name == 'partial') {
-      pendingBillsCount++;
-    }
-  }
-  
-  // Calculate pending maintenance requests (match web app)
-  final maintenanceRequests = await ref.read(maintenanceRequestsProvider.future).catchError((e) => <MaintenanceRequestModel>[]);
-  final pendingMaintenanceRequests = (maintenanceRequests as List).where((r) => r.status == MaintenanceStatus.pending).length;
+  // Calculate total maintenance collection (sum of all paid payments)
+  final totalMaintenanceCollection = maintenancePayments
+      .where((p) => p.status == PaymentStatus.paid)
+      .fold<double>(0.0, (sum, payment) => sum + payment.amount);
 
   return DashboardStats(
     totalResidents: residents.length,
@@ -95,8 +82,7 @@ final dashboardStatsProvider = FutureProvider<DashboardStats>((ref) async {
     activePermissions: activePermissions,
     totalVendors: vendors.length,
     totalHelpers: helpers.length,
-    totalMaintenanceCollection: totalCollection,
-    pendingMaintenance: pendingBillsCount.toDouble(), // Match web app: count of pending bills
+    totalMaintenanceCollection: totalMaintenanceCollection,
   );
 });
 

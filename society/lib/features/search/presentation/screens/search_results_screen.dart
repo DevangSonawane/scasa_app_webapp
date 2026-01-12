@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/services/search_service.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../shared/widgets/animations/fade_in_widget.dart';
 import '../../../../shared/widgets/error_state_widget.dart';
 import '../../../../features/residents/providers/residents_provider.dart';
@@ -42,10 +43,26 @@ class _SearchResultsScreenState extends ConsumerState<SearchResultsScreen> {
   }
 
   void _navigateToResult(SearchResult result) {
-    // Navigate based on type and route
-    // This would need to be implemented based on your routing structure
-    Navigator.pop(context);
-    // TODO: Implement navigation to specific item
+    if (result.route != null) {
+      String route = result.route!;
+      Object? arguments;
+
+      // Handle specific routes with IDs
+      if (result.type == 'resident' && result.data?['residentId'] != null) {
+        route = '${AppConstants.residentsRoute}/${result.data!['residentId']}';
+      } else if (result.type == 'visitor' && result.data?['visitorId'] != null) {
+        route = '${AppConstants.visitorsRoute}/${result.data!['visitorId']}';
+      } else if (result.type == 'vendor' && result.data?['vendorId'] != null) {
+        route = '${AppConstants.vendorsRoute}/${result.data!['vendorId']}';
+      } else if (result.type == 'user' && result.data?['userId'] != null) {
+        route = '${AppConstants.usersRoute}/${result.data!['userId']}';
+      } else if (result.type == 'transaction' && result.data?['transactionId'] != null) {
+        route = AppConstants.transactionDetailRoute.replaceAll(':id', result.data!['transactionId']);
+      }
+      
+      // Navigate
+      Navigator.pushNamed(context, route, arguments: arguments);
+    }
   }
 
   @override

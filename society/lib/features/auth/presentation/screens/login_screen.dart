@@ -223,6 +223,36 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                           ),
                         ),
                       ),
+                      
+                      const SizedBox(height: 24),
+                      
+                      // Sign Up Link
+                      FadeSlideWidget(
+                        delay: const Duration(milliseconds: 600),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'Don\'t have an account? ',
+                              style: AppTextStyles.bodyMedium.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.of(context).pushNamed(AppConstants.signupRoute);
+                              },
+                              child: Text(
+                                'Sign up',
+                                style: AppTextStyles.bodyMedium.copyWith(
+                                  color: AppColors.primaryPurple,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),

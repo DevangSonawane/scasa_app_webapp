@@ -59,6 +59,46 @@ class AuthNotifier extends StateNotifier<UserModel?> {
     }
   }
 
+  /// 📝 SIGNUP (Name, Email, Password, Role, etc.)
+  /// Uses custom authentication with SHA-256 password hashing
+  Future<String?> signup({
+    required String name,
+    required String email,
+    required String password,
+    required String role,
+    String? mobileNumber,
+    String? flatNumber,
+  }) async {
+    try {
+      final user = await AuthService.signup(
+        name: name,
+        email: email,
+        password: password,
+        role: role,
+        mobileNumber: mobileNumber,
+        flatNumber: flatNumber,
+      );
+      
+      if (user != null) {
+        state = user;
+        LoggerService.info('Signup successful for user: ${user.email}');
+        return null; // Success, no error
+      } else {
+        LoggerService.warning('Signup failed for: $email');
+        return 'User with this email or mobile number already exists';
+      }
+    } catch (e, stackTrace) {
+      LoggerService.error('Error during signup', e, stackTrace);
+      final errorStr = e.toString().toLowerCase();
+      if (errorStr.contains('already exists') || errorStr.contains('duplicate')) {
+        return 'User with this email or mobile number already exists';
+      } else if (errorStr.contains('flat number')) {
+        return 'Flat number is required for residents';
+      }
+      return 'An error occurred during signup. Please try again.';
+    }
+  }
+
   bool get isAuthenticated => state != null;
 }
 

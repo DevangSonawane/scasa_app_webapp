@@ -1,42 +1,11 @@
 import '../data/models/transaction_model.dart';
 import '../data/models/vendor_invoice_model.dart';
 import '../data/models/billing_history_model.dart';
-import '../../maintenance_payments/data/models/maintenance_payment_model.dart';
 import '../../vendors/data/models/vendor_model.dart';
 import '../../expenses_charges/data/models/deposit_model.dart';
 import '../../expenses_charges/data/models/society_room_model.dart';
 
 class FinanceAggregatorService {
-  /// Convert maintenance payments to transactions
-  /// Format: "Maintenance Payment - Flat {flatNumber} - {month}/{year}"
-  static List<TransactionModel> convertMaintenancePayments(List<MaintenancePaymentModel> payments) {
-    return payments
-        .where((payment) => payment.status == PaymentStatus.paid)
-        .map((payment) {
-          // Format: "Maintenance Payment - Flat {flatNumber} - {month}/{year}"
-          final description = 'Maintenance Payment - Flat ${payment.flatNumber} - ${payment.month}/${payment.year}';
-          
-          // Use paidDate if available, otherwise use createdAt
-          // Include lateFee in the amount if applicable
-          final transactionDate = payment.paidDate ?? payment.createdAt;
-          final totalAmount = payment.amount + (payment.lateFee);
-          
-          return TransactionModel(
-            id: 'maintenance_${payment.id}',
-            description: description,
-            amount: totalAmount,
-            type: TransactionType.credit,
-            category: 'maintenance',
-            createdAt: transactionDate,
-            referenceNumber: payment.receiptNumber ?? payment.id,
-            paidBy: payment.residentId ?? payment.residentName,
-            source: TransactionSource.maintenance,
-            sourceId: payment.id,
-          );
-        })
-        .toList();
-  }
-
   /// Convert vendor invoices to expense transactions
   /// Format: "Vendor Invoice - {invoiceNumber} - {vendorName}"
   static List<TransactionModel> convertVendorInvoices(
@@ -177,7 +146,6 @@ class FinanceAggregatorService {
 
   /// Aggregate all transactions from all sources
   static List<TransactionModel> aggregateTransactions({
-    required List<MaintenancePaymentModel> maintenancePayments,
     required List<VendorInvoiceModel> vendorInvoices,
     required List<BillingHistoryModel> billingHistory,
     required List<VendorModel> vendors, // Still needed for vendor name mapping
@@ -197,9 +165,6 @@ class FinanceAggregatorService {
     for (final invoice in vendorInvoices) {
       invoiceIdToNumberMap[invoice.id] = invoice.invoiceNumber;
     }
-    
-    // Add maintenance payment transactions (credits)
-    allTransactions.addAll(convertMaintenancePayments(maintenancePayments));
     
     // Add vendor invoice transactions (debits - expenses)
     allTransactions.addAll(convertVendorInvoices(vendorInvoices, vendorIdToNameMap));

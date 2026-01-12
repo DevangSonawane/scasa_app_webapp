@@ -43,7 +43,6 @@ class ROLE_PERMISSIONS {
       Permission(module: 'residents', actions: ['read', 'write', 'delete', 'admin']),
       Permission(module: 'notices', actions: ['read', 'write', 'delete', 'admin']),
       Permission(module: 'maintenance', actions: ['read', 'write', 'delete', 'admin']),
-      Permission(module: 'maintenance_payments', actions: ['read', 'write', 'delete', 'admin']),
       Permission(module: 'amenities', actions: ['read', 'write', 'delete', 'admin']),
       Permission(module: 'finance', actions: ['read', 'write', 'delete', 'admin']),
       Permission(module: 'visitors', actions: ['read', 'write', 'delete', 'admin']),
@@ -61,7 +60,6 @@ class ROLE_PERMISSIONS {
       Permission(module: 'residents', actions: ['read', 'write', 'delete']),
       Permission(module: 'notices', actions: ['read', 'write', 'delete']),
       Permission(module: 'maintenance', actions: ['read', 'write', 'delete']),
-      Permission(module: 'maintenance_payments', actions: ['read', 'write', 'delete']),
       Permission(module: 'amenities', actions: ['read', 'write', 'delete']),
       Permission(module: 'visitors', actions: ['read', 'write', 'delete']),
       Permission(module: 'security', actions: ['read', 'write', 'delete']),
@@ -75,7 +73,6 @@ class ROLE_PERMISSIONS {
       Permission(module: 'residents', actions: ['read']),
       Permission(module: 'notices', actions: ['read']),
       Permission(module: 'maintenance', actions: ['read']), // Match web app - residents can create via special handling
-      Permission(module: 'maintenance_payments', actions: ['read']),
       Permission(module: 'vendors', actions: ['read']),
       // Flutter-only modules (not in web app ROLE_PERMISSIONS but needed for Flutter features)
       Permission(module: 'complaints', actions: ['read', 'write']),
@@ -213,11 +210,6 @@ class Permissions {
   /// Check if user can view all residents
   static bool canViewAllResidents(UserRole role) {
     return canView(role, 'residents') && canDelete(role, 'residents');
-  }
-
-  /// Check if user can view all maintenance payments
-  static bool canViewAllPayments(UserRole role) {
-    return canView(role, 'maintenance_payments') && canDelete(role, 'maintenance_payments');
   }
 
   /// Check if user can add notices
