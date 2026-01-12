@@ -109,13 +109,13 @@ class _CustomTextFieldState extends State<CustomTextField>
           builder: (context, child) {
             return Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(6), // Match web app rounded-md (6px)
+                borderRadius: BorderRadius.circular(12),
                 boxShadow: _isFocused
                     ? [
                         BoxShadow(
                           color: AppColors.primaryPurple.withOpacity(0.2),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
                         ),
                       ]
                     : null,
@@ -151,30 +151,30 @@ class _CustomTextFieldState extends State<CustomTextField>
                   ? AppColors.backgroundLight
                   : Colors.white,
               contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12, // Match web app px-3 (12px)
-                vertical: 8, // Match web app py-2 (8px)
+                horizontal: 16,
+                vertical: 16,
               ),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(6), // Match web app rounded-md (6px)
+                borderRadius: BorderRadius.circular(12),
                 borderSide: const BorderSide(color: AppColors.borderLight),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(6), // Match web app rounded-md (6px)
+                borderRadius: BorderRadius.circular(12),
                 borderSide: const BorderSide(color: AppColors.borderLight),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(6), // Match web app rounded-md (6px)
+                borderRadius: BorderRadius.circular(12),
                 borderSide: const BorderSide(
                   color: AppColors.primaryPurple,
                   width: 2.0,
                 ),
               ),
               errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(6), // Match web app rounded-md (6px)
+                borderRadius: BorderRadius.circular(12),
                 borderSide: const BorderSide(color: AppColors.errorRed),
               ),
               focusedErrorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(6), // Match web app rounded-md (6px)
+                borderRadius: BorderRadius.circular(12),
                 borderSide: const BorderSide(
                   color: AppColors.errorRed,
                   width: 2.0,

@@ -11,10 +11,6 @@ class AppConstants {
   static const String createResidentRoute = '/residents/create';
   static const String viewResidentRoute = '/residents/:id';
   static const String editResidentRoute = '/residents/:id/edit';
-  static const String visitorsRoute = '/visitors';
-  static const String createVisitorRoute = '/visitors/create';
-  static const String editVisitorRoute = '/visitors/:id/edit';
-  static const String parkingRoute = '/parking';
   static const String amenitiesRoute = '/amenities';
   static const String amenityDetailRoute = '/amenities/:id';
   static const String bookAmenityRoute = '/amenities/:id/book';

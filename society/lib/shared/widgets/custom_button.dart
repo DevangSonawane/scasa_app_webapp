@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_text_styles.dart';
 import '../../core/constants/animation_constants.dart';
 import '../../core/utils/haptic_helper.dart';
 
@@ -94,8 +92,8 @@ class _CustomButtonState extends State<CustomButton>
         },
         child: Container(
           width: widget.fullWidth ? double.infinity : null,
-          height: 40, // Match web app h-10 (40px)
-          padding: widget.fullWidth ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8) : const EdgeInsets.symmetric(horizontal: 16, vertical: 8), // Match web app px-4 py-2
+          height: 48,
+          padding: widget.fullWidth ? const EdgeInsets.symmetric(horizontal: 24, vertical: 12) : const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           decoration: _getDecoration(),
           child: Center(
             child: widget.isLoading
@@ -111,14 +109,14 @@ class _CustomButtonState extends State<CustomButton>
     if (widget.onPressed == null) {
       return BoxDecoration(
         color: AppColors.gray300,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
       );
     }
 
     if (widget.backgroundColor != null) {
       return BoxDecoration(
         color: widget.backgroundColor,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
             color: widget.backgroundColor!.withOpacity(0.2),

@@ -41,16 +41,6 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
       route: AppConstants.residentsRoute,
     ),
     NavigationItem(
-      title: 'Visitors',
-      icon: Icons.people_outline,
-      route: AppConstants.visitorsRoute,
-    ),
-    NavigationItem(
-      title: 'Parking',
-      icon: Icons.local_parking,
-      route: AppConstants.parkingRoute,
-    ),
-    NavigationItem(
       title: 'Maintenance',
       icon: Icons.build,
       route: AppConstants.maintenanceRequestsRoute,
@@ -258,7 +248,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           duration: AnimationConstants.normal,
           curve: AnimationConstants.defaultCurve,
           decoration: BoxDecoration(
-            color: isActive ? AppColors.primaryPurple : Colors.transparent,
+            color: isActive ? AppColors.primaryPurpleSurface : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
           ),
           padding: const EdgeInsets.symmetric(
@@ -274,7 +264,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                   key: ValueKey('${item.route}_$isActive'),
                   size: 22,
                   color: isActive 
-                      ? AppColors.white 
+                      ? AppColors.primaryPurple 
                       : (isLogout ? AppColors.textSecondary : AppColors.gray600),
                 ),
               ),
@@ -284,7 +274,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                   duration: AnimationConstants.fast,
                   style: AppTextStyles.bodyMedium.copyWith(
                     color: isActive 
-                        ? AppColors.white 
+                        ? AppColors.primaryPurple 
                         : (isLogout ? AppColors.textSecondary : AppColors.textPrimary),
                     fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                     fontSize: 15,
@@ -319,7 +309,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
               curve: AnimationConstants.defaultCurve,
               decoration: BoxDecoration(
                 color: isExpandedOrActive
-                    ? AppColors.primaryPurple
+                    ? AppColors.primaryPurpleSurface
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -333,7 +323,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                     Icons.receipt_long,
                     size: 22,
                     color: isExpandedOrActive
-                        ? AppColors.white
+                        ? AppColors.primaryPurple
                         : AppColors.gray600,
                   ),
                   const SizedBox(width: 14),
@@ -342,7 +332,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       'Expenses and Charge',
                       style: AppTextStyles.bodyMedium.copyWith(
                         color: isExpandedOrActive
-                            ? AppColors.white
+                            ? AppColors.primaryPurple
                             : AppColors.textPrimary,
                         fontWeight: isExpandedOrActive
                             ? FontWeight.w600
@@ -357,7 +347,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                         : Icons.expand_more,
                     size: 22,
                     color: isExpandedOrActive
-                        ? AppColors.white
+                        ? AppColors.primaryPurple
                         : AppColors.gray600,
                   ),
                 ],
@@ -386,7 +376,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                         curve: AnimationConstants.defaultCurve,
                         decoration: BoxDecoration(
                           color: isActive
-                              ? AppColors.primaryPurpleLight
+                              ? AppColors.primaryPurpleSurface.withOpacity(0.5)
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -400,7 +390,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                               item.icon,
                               size: 20,
                               color: isActive 
-                                  ? AppColors.white 
+                                  ? AppColors.primaryPurple 
                                   : AppColors.gray600,
                             ),
                             const SizedBox(width: 12),
@@ -409,7 +399,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                                 item.title,
                                 style: AppTextStyles.bodyMedium.copyWith(
                                   color: isActive
-                                      ? AppColors.white
+                                      ? AppColors.primaryPurple
                                       : AppColors.textPrimary,
                                   fontWeight: isActive
                                       ? FontWeight.w600

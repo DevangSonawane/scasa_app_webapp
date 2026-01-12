@@ -50,8 +50,6 @@ class _SearchResultsScreenState extends ConsumerState<SearchResultsScreen> {
       // Handle specific routes with IDs
       if (result.type == 'resident' && result.data?['residentId'] != null) {
         route = '${AppConstants.residentsRoute}/${result.data!['residentId']}';
-      } else if (result.type == 'visitor' && result.data?['visitorId'] != null) {
-        route = '${AppConstants.visitorsRoute}/${result.data!['visitorId']}';
       } else if (result.type == 'vendor' && result.data?['vendorId'] != null) {
         route = '${AppConstants.vendorsRoute}/${result.data!['vendorId']}';
       } else if (result.type == 'user' && result.data?['userId'] != null) {

@@ -148,20 +148,13 @@ class DashboardScreen extends ConsumerWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.primaryPurple,
-            AppColors.primaryPurpleLight,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(16),
+        gradient: AppColors.primaryGradient,
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryPurple.withValues(alpha: 0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+            color: AppColors.primaryPurple.withOpacity(0.3),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
           ),
         ],
       ),
@@ -176,6 +169,7 @@ class DashboardScreen extends ConsumerWidget {
                 color: Colors.white,
                 fontSize: 32,
                 fontWeight: FontWeight.bold,
+                letterSpacing: -0.5,
               ),
             ),
           ),
@@ -185,8 +179,9 @@ class DashboardScreen extends ConsumerWidget {
             child: Text(
               "Here's what's happening in your society today.",
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.9),
+                color: Colors.white.withOpacity(0.9),
                 fontSize: 16,
+                height: 1.5,
               ),
             ),
           ),
@@ -201,12 +196,13 @@ class DashboardScreen extends ConsumerWidget {
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.borderLight.withOpacity(0.5)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
+            color: AppColors.shadowColor,
+            blurRadius: 24,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -219,6 +215,7 @@ class DashboardScreen extends ConsumerWidget {
               color: AppColors.textPrimary,
               fontSize: 32,
               fontWeight: FontWeight.bold,
+              letterSpacing: -0.5,
             ),
           ),
           const SizedBox(height: 16),
@@ -260,20 +257,6 @@ class DashboardScreen extends ConsumerWidget {
         'description': 'Manage residents & families',
         'color': AppColors.primaryPurple,
         'route': AppConstants.residentsRoute,
-      },
-      {
-        'icon': Icons.group_add,
-        'title': 'Visitors',
-        'description': 'Track visitor entries',
-        'color': AppColors.infoBlue,
-        'route': AppConstants.visitorsRoute,
-      },
-      {
-        'icon': Icons.local_parking,
-        'title': 'Parking',
-        'description': 'Manage parking slots',
-        'color': AppColors.warningYellow,
-        'route': AppConstants.parkingRoute,
       },
       {
         'icon': Icons.pool,
@@ -342,15 +325,16 @@ class DashboardScreen extends ConsumerWidget {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(isMobile ? 16 : 24),
+      padding: EdgeInsets.all(isMobile ? 16 : 32),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.borderLight.withOpacity(0.5)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
+            color: AppColors.shadowColor,
+            blurRadius: 24,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -359,21 +343,29 @@ class DashboardScreen extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.star,
-                color: AppColors.primaryPurple,
-                size: isMobile ? 18 : 20,
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryPurpleSurface,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  Icons.grid_view_rounded,
+                  color: AppColors.primaryPurple,
+                  size: isMobile ? 18 : 20,
+                ),
               ),
-              SizedBox(width: isMobile ? 6 : 8),
+              SizedBox(width: isMobile ? 12 : 16),
               Text(
                 'Key Features',
                 style: AppTextStyles.h3.copyWith(
-                  fontSize: isMobile ? 18 : null,
+                  fontSize: isMobile ? 18 : 24,
+                  letterSpacing: -0.5,
                 ),
               ),
             ],
           ),
-          SizedBox(height: isMobile ? 16 : 24),
+          SizedBox(height: isMobile ? 24 : 32),
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -468,66 +460,69 @@ class _FeatureCardState extends State<_FeatureCard> {
           setState(() => _isHovered = false);
         }
       },
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: widget.onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200), // Match web app transition
-            padding: EdgeInsets.all(widget.isMobile ? (widget.isSmallScreen ? 12 : 14) : 16),
-            decoration: BoxDecoration(
-              color: _isHovered 
-                  ? AppColors.primaryPurple.withOpacity(0.1) // Match web app hover:bg-[#8c52ff]/10
-                  : widget.color.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: _isHovered
-                    ? AppColors.primaryPurple.withOpacity(0.3) // Match web app hover:border-[#8c52ff]/30
-                    : widget.color.withValues(alpha: 0.2),
-                width: 1,
-              ),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          transform: Matrix4.identity()..translate(0.0, _isHovered ? -4.0 : 0.0),
+          decoration: BoxDecoration(
+            color: _isHovered ? AppColors.white : AppColors.backgroundLight.withOpacity(0.5),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: _isHovered
+                  ? widget.color.withOpacity(0.3)
+                  : Colors.transparent,
+              width: 1,
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  flex: 0,
-                  child: Container(
-                    padding: EdgeInsets.all(widget.isMobile ? (widget.isSmallScreen ? 8 : 10) : 12),
-                    decoration: BoxDecoration(
-                      color: widget.color.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      widget.icon,
-                      color: widget.color,
-                      size: widget.isMobile ? (widget.isSmallScreen ? 20 : 22) : 24,
-                    ),
-                  ),
+            boxShadow: [
+              if (_isHovered)
+                BoxShadow(
+                  color: widget.color.withOpacity(0.15),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                )
+              else
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.03),
+                  blurRadius: 10,
+                  offset: const Offset(0, 2),
                 ),
-                SizedBox(height: widget.isMobile ? (widget.isSmallScreen ? 8 : 10) : 12),
-                Flexible(
-                  child: Text(
-                    widget.title,
-                    style: AppTextStyles.bodyMedium.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                      fontSize: widget.isMobile ? (widget.isSmallScreen ? 12 : 13) : null,
-                    ),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+            ],
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: widget.color.withOpacity(0.1),
+                  shape: BoxShape.circle,
                 ),
-                SizedBox(height: widget.isMobile ? (widget.isSmallScreen ? 3 : 4) : 4),
-                Flexible(
+                child: Icon(
+                  widget.icon,
+                  size: widget.isMobile ? 24 : 32,
+                  color: widget.color,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                widget.title,
+                style: AppTextStyles.h4.copyWith(
+                  fontSize: widget.isMobile ? 14 : 16,
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              if (!widget.isSmallScreen) ...[
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Text(
                     widget.description,
                     style: AppTextStyles.bodySmall.copyWith(
                       color: AppColors.textSecondary,
-                      fontSize: widget.isMobile ? (widget.isSmallScreen ? 9 : 10) : 11,
+                      fontSize: widget.isMobile ? 11 : 12,
                     ),
                     textAlign: TextAlign.center,
                     maxLines: 2,
@@ -535,7 +530,7 @@ class _FeatureCardState extends State<_FeatureCard> {
                   ),
                 ),
               ],
-            ),
+            ],
           ),
         ),
       ),

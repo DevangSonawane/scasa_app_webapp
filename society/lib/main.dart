@@ -53,10 +53,6 @@ import 'features/users/data/repositories/user_repository.dart';
 import 'features/auth/data/models/user_model.dart';
 import 'features/amenities/presentation/screens/amenities_list_screen.dart';
 import 'features/security/presentation/screens/security_dashboard_screen.dart';
-import 'features/visitors/presentation/screens/visitors_list_screen.dart';
-import 'features/visitors/presentation/screens/visitor_form_screen.dart';
-import 'features/visitors/data/models/visitor_model.dart';
-import 'features/parking/presentation/screens/parking_screen.dart';
 import 'core/utils/route_utils.dart';
 
 Future<void> main() async {
@@ -188,9 +184,6 @@ class SCASAApp extends StatelessWidget {
         AppConstants.dashboardRoute: (context) => const MainScaffold(initialRoute: AppConstants.dashboardRoute),
         AppConstants.residentsRoute: (context) => const MainScaffold(initialRoute: AppConstants.residentsRoute),
         AppConstants.createResidentRoute: (context) => const CreateResidentScreen(),
-        AppConstants.createVisitorRoute: (context) => const VisitorFormScreen(),
-        AppConstants.visitorsRoute: (context) => const MainScaffold(initialRoute: AppConstants.visitorsRoute),
-        AppConstants.parkingRoute: (context) => const MainScaffold(initialRoute: AppConstants.parkingRoute),
         AppConstants.amenitiesRoute: (context) => const MainScaffold(initialRoute: AppConstants.amenitiesRoute),
         AppConstants.securityRoute: (context) => const MainScaffold(initialRoute: AppConstants.securityRoute),
         AppConstants.maintenanceRequestsRoute: (context) => const MainScaffold(initialRoute: AppConstants.maintenanceRequestsRoute),
@@ -227,18 +220,6 @@ class SCASAApp extends StatelessWidget {
           if (residentId != null) {
             return MaterialPageRoute(
               builder: (context) => _EditResidentRouteBuilder(residentId: residentId),
-              settings: settings,
-            );
-          }
-        }
-
-        // Handle /visitors/:id/edit
-        if (RouteUtils.matchesPattern(routeName, '/visitors/:id/edit')) {
-          final visitor = arguments as VisitorModel?;
-          
-          if (visitor != null) {
-            return MaterialPageRoute(
-              builder: (context) => VisitorFormScreen(visitor: visitor),
               settings: settings,
             );
           }
@@ -615,8 +596,6 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
   bool _isMainScaffoldRoute(String route) {
     return route == AppConstants.dashboardRoute ||
         route == AppConstants.residentsRoute ||
-        route == AppConstants.visitorsRoute ||
-        route == AppConstants.parkingRoute ||
         route == AppConstants.amenitiesRoute ||
         route == AppConstants.securityRoute ||
         route == AppConstants.maintenanceRequestsRoute ||
@@ -689,10 +668,6 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
         return const DepositRenovationScreen();
       case AppConstants.societyOwnedRoomRoute:
         return const SocietyOwnedRoomScreen();
-      case AppConstants.visitorsRoute:
-        return const VisitorsListScreen();
-      case AppConstants.parkingRoute:
-        return const ParkingScreen();
       case AppConstants.amenitiesRoute:
         return const AmenitiesListScreen();
       case AppConstants.securityRoute:

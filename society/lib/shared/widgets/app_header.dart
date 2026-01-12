@@ -31,14 +31,14 @@ class AppHeader extends ConsumerWidget {
     
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: AppColors.white.withOpacity(0.9), // Glass effect
         border: const Border(
           bottom: BorderSide(color: AppColors.borderLight, width: 1),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 4,
+            color: AppColors.shadowColor,
+            blurRadius: 10,
             offset: const Offset(0, 2),
           ),
         ],
@@ -61,13 +61,13 @@ class AppHeader extends ConsumerWidget {
                   color: Colors.transparent,
                   child: InkWell(
                     onTap: onMenuTap,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
                     child: Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(10),
                       child: const Icon(
-                        Icons.menu,
+                        Icons.menu_rounded,
                         color: AppColors.textPrimary,
-                        size: 20,
+                        size: 24,
                       ),
                     ),
                   ),
@@ -89,32 +89,33 @@ class AppHeader extends ConsumerWidget {
                           hintStyle: AppTextStyles.bodyMedium.copyWith(
                             color: AppColors.textTertiary,
                           ),
-                          prefixIcon: const Icon(Icons.search, color: AppColors.textTertiary),
+                          prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textTertiary),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(20),
                             borderSide: BorderSide.none,
                           ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(20),
+                            borderSide: BorderSide.none,
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(20),
+                            borderSide: const BorderSide(color: AppColors.primaryPurple, width: 1),
+                          ),
                           filled: true,
-                          fillColor: AppColors.gray100,
+                          fillColor: AppColors.backgroundLight,
                           contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
+                            horizontal: 20,
+                            vertical: 0, // Center text vertically
                           ),
                         ),
                         onChanged: onSearchChanged,
-                        onSubmitted: (value) {
-                          if (value.trim().isNotEmpty) {
-                            Navigator.pushNamed(
-                              context,
-                              AppConstants.searchRoute,
-                              arguments: value.trim(),
-                            );
-                          }
-                        },
                       ),
                     ),
                   ),
                 ),
+              ] else ...[
+                const Spacer(),
               ],
               
               // Right side items (Notifications and User Profile)

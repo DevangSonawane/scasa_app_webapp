@@ -38,22 +38,21 @@ class StatisticsCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: borderColor != null
-              ? Border(
-                  left: BorderSide(color: borderColor!, width: 5),
-                )
-              : null,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: AppColors.borderLight.withOpacity(0.5),
+            width: 1,
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
+              color: AppColors.shadowColor,
+              blurRadius: 20,
+              offset: const Offset(0, 10),
             ),
           ],
         ),
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -67,9 +66,10 @@ class StatisticsCard extends StatelessWidget {
                     child: Text(
                       title,
                       style: AppTextStyles.bodyMedium.copyWith(
-                        color: AppColors.textPrimary,
+                        color: AppColors.textSecondary,
                         fontWeight: FontWeight.w500,
                         fontSize: 14,
+                        letterSpacing: 0.2,
                       ),
                     ),
                   ),
